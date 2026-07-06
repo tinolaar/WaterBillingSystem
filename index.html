@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Water Billing Statement System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#ffffff;
+    color:#111;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    padding:30px;
+}
+
+.container{
+    width:650px;
+    background:#ffffff;
+    border:2px solid #111;
+    padding:35px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:30px;
+    font-size:30px;
+    font-weight:700;
+    letter-spacing:1px;
+    text-transform:uppercase;
+}
+
+label{
+    display:block;
+    margin-top:18px;
+    margin-bottom:8px;
+    font-weight:600;
+    font-size:15px;
+}
+
+input,
+select{
+    width:100%;
+    padding:12px;
+    font-size:16px;
+    border:2px solid #111;
+    background:#fff;
+    color:#111;
+    outline:none;
+    transition:.2s;
+}
+
+input:focus,
+select:focus{
+    border-color:#555;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:28px;
+    border:2px solid #111;
+    background:#111;
+    color:#fff;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.2s;
+    text-transform:uppercase;
+    letter-spacing:1px;
+}
+
+button:hover{
+    background:#fff;
+    color:#111;
+}
+
+.counter{
+    text-align:center;
+    margin-top:25px;
+    padding:12px;
+    border-top:1px solid #111;
+    border-bottom:1px solid #111;
+    font-weight:600;
+}
+
+#statement{
+    margin-top:30px;
+    border:2px solid #111;
+    padding:25px;
+}
+
+#statement h2{
+    text-align:center;
+    margin-bottom:20px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    border-bottom:1px solid #111;
+    padding-bottom:10px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+table td{
+    padding:12px 6px;
+    border-bottom:1px solid #ddd;
+}
+
+table tr:last-child td{
+    border-bottom:none;
+}
+
+.total td{
+    font-size:18px;
+    font-weight:bold;
+    border-top:2px solid #111;
+    padding-top:18px;
+}
+
+@media(max-width:700px){
+
+.container{
+    width:100%;
+    padding:25px;
+}
+
+h1{
+    font-size:24px;
+}
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Water Billing Statement System</h1>
+
+<label>Customer Name</label>
+<input type="text" id="customerName">
+
+<label>Water Consumption (m³)</label>
+<input type="number" id="consumption">
+
+<label>Customer Type</label>
+
+<select id="customerType">
+    <option value="Regular">Regular</option>
+    <option value="Senior Citizen">Senior Citizen</option>
+    <option value="Solo Parent">Solo Parent</option>
+</select>
+
+<button onclick="generateBill()">
+Generate Bill
+</button>
+
+<div class="counter">
+Transactions Processed:
+<span id="counter">0</span>
+</div>
+
+<div id="statement"></div>
+
+</div>
+
+<script>
+
+let transactions = 0;
+
+const scriptURL = "https://script.google.com/macros/s/AKfycbwomZqmuv5BQJpWQuixWel9p_rH-uiR6IA_Zfi2_X7YmT8B4zZnsy6_hsCkq3CV0Es/exec";
+
+function generateBill() {
+
+    let name = document.getElementById("customerName").value.trim();
+    let consumption = Number(document.getElementById("consumption").value);
+    let type = document.getElementById("customerType").value;
+
+    if (name === "") {
+        alert("Please enter the customer name.");
+        return;
+    }
+
+    if (isNaN(consumption) || consumption <= 0) {
+        alert("Please enter a valid water consumption.");
+        return;
+    }
+
+    let rate;
+
+    switch (true) {
+        case (consumption >= 1 && consumption <= 20):
+            rate = 25;
+            break;
+
+        case (consumption >= 21 && consumption <= 40):
+            rate = 35;
+            break;
+
+        case (consumption >= 41 && consumption <= 60):
+            rate = 45;
+            break;
+
+        default:
+            rate = 60;
+    }
+
+    let amount = consumption * rate;
+
+    let discount = 0;
+
+    if (type === "Senior Citizen") {
+        discount = amount * 0.25;
+    }
+    else if (type === "Solo Parent") {
+        discount = amount * 0.15;
+    }
+    else {
+        discount = 0;
+    }
+
+    let total = amount - discount;
+
+    let separator = "";
+    for (let i = 0; i < 30; i++) {
+        separator += "=";
+    }
+
+    document.getElementById("statement").innerHTML = `
+        <h2>Billing Statement</h2>
+
+        <table>
+            <tr>
+                <td><strong>Customer Name</strong></td>
+                <td>${name}</td>
+            </tr>
+
+            <tr>
+                <td><strong>Water Consumption</strong></td>
+                <td>${consumption} m³</td>
+            </tr>
+
+            <tr>
+                <td><strong>Customer Type</strong></td>
+                <td>${type}</td>
+            </tr>
+
+            <tr>
+                <td><strong>Rate per Cubic Meter</strong></td>
+                <td>₱${rate.toFixed(2)}</td>
+            </tr>
+
+            <tr>
+                <td><strong>Water Charge</strong></td>
+                <td>₱${amount.toFixed(2)}</td>
+            </tr>
+
+            <tr>
+                <td><strong>Discount</strong></td>
+                <td>₱${discount.toFixed(2)}</td>
+            </tr>
+
+            <tr class="total">
+                <td>Total Bill</td>
+                <td>₱${total.toFixed(2)}</td>
+            </tr>
+        </table>
+    `;
+
+    transactions++;
+    document.getElementById("counter").textContent = transactions;
+
+    fetch(scriptURL, {
+        method: "POST",
+        body: JSON.stringify({
+            customerName: name,
+            consumption: consumption,
+            customerType: type,
+            rate: rate,
+            amount: amount,
+            discount: discount,
+            total: total
+        })
+    })
+    .then(response => response.text())
+    .then(data => console.log("Saved:", data))
+    .catch(error => console.error("Error:", error));
+
+
+    document.getElementById("customerName").value = "";
+    document.getElementById("consumption").value = "";
+    document.getElementById("customerType").selectedIndex = 0;
+}
+
+</script>
+
+</body>
+</html>
